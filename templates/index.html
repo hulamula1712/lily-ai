@@ -1,1 +1,261 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lily AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe1ef, #e8dcff, #fff0f7);
+    color: #57445f;
+    overflow-x: hidden;
+}
+
+body::before, body::after {
+    content: "";
+    position: fixed;
+    width: 230px;
+    height: 230px;
+    border: 3px solid rgba(190,133,190,.25);
+    border-radius: 50% 0 50% 0;
+    transform: rotate(35deg);
+    pointer-events: none;
+}
+
+body::before { top: -100px; left: -90px; }
+body::after { bottom: -100px; right: -90px; }
+
+.flower {
+    position: fixed;
+    color: rgba(185,119,174,.35);
+    font-size: 90px;
+    pointer-events: none;
+}
+
+.flower-one { top: 15%; right: 5%; }
+.flower-two { bottom: 12%; left: 4%; }
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    padding: 25px 15px;
+    position: relative;
+    z-index: 1;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    color: #a45d9d;
+    margin: 5px;
+}
+
+header p {
+    color: #8d7195;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+.chat-card {
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 25px;
+    padding: 18px;
+    box-shadow: 0 12px 35px rgba(126,91,142,.15);
+}
+
+.chatbox {
+    height: 390px;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.message {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.user {
+    align-self: flex-end;
+    background: #e9d7ff;
+    color: #604879;
+    border-bottom-right-radius: 5px;
+}
+
+.bot {
+    align-self: flex-start;
+    background: #ffe4f0;
+    color: #744d69;
+    border-bottom-left-radius: 5px;
+}
+
+.input-area {
+    display: flex;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+#userInput {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e5c9e7;
+    border-radius: 25px;
+    outline: none;
+    font-size: 14px;
+    background: #fffafd;
+}
+
+#userInput:focus { border-color: #bd85c5; }
+
+button {
+    border: none;
+    border-radius: 25px;
+    padding: 0 22px;
+    background: linear-gradient(135deg,#d69acb,#a98bdc);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled { opacity: .6; }
+
+footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11px;
+    color: #987e9c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="flower flower-one">✿</div>
+<div class="flower flower-two">❀</div>
+
+<div class="container">
+<header>
+    <h1>Lily AI</h1>
+    <p>YOUR PERSONAL AI ASSISTANT</p>
+</header>
+
+<div class="chat-card">
+    <div class="chatbox" id="chatbox">
+        <div class="message bot">
+            Hello! I'm Lily. How can I help you today?
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput"
+        placeholder="Message Lily..." autocomplete="off">
+        <button id="sendButton" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<footer>Lily AI · Your smart personal assistant</footer>
+</div>
+
+<script>
+const API_URL = "https://lily-aij.onrender.com/chat";
+let memory = [];
+
+function addMessage(text, sender) {
+    const chatbox = document.getElementById("chatbox");
+    const message = document.createElement("div");
+
+    message.className = "message " + sender;
+    message.textContent = text;
+
+    chatbox.appendChild(message);
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    return message;
+}
+
+async function getAnswer(message) {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: message,
+            memory: memory
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Something went wrong");
+    }
+
+    return data.reply;
+}
+
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const button = document.getElementById("sendButton");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    const thinking = addMessage("Lily is thinking...", "bot");
+    button.disabled = true;
+
+    try {
+        const answer = await getAnswer(message);
+        thinking.remove();
+        addMessage(answer, "bot");
+
+        memory.push(
+            {role: "user", text: message},
+            {role: "assistant", text: answer}
+        );
+
+        memory = memory.slice(-20);
+
+    } catch (error) {
+        thinking.remove();
+        addMessage("Sorry! Lily couldn't connect. Please try again.", "bot");
+        console.error(error);
+    }
+
+    button.disabled = false;
+    input.focus();
+}
+
+document.getElementById("userInput").addEventListener(
+    "keydown", function(event) {
+        if (event.key === "Enter") sendMessage();
+    }
+);
+</script>
+
+</body>
+</html>
