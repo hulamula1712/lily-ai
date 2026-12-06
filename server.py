@@ -24,8 +24,9 @@ def chat():
     memory = data.get("memory", [])
 
 memory_text = "\n".join(
-    f"{item['role']}: {item['text']}"
+    f"{item.get('role', 'user')}: {item.get('text', '')}"
     for item in memory[-20:]
+    if isinstance(item, dict)
 )
 
     if not message:
