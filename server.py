@@ -30,7 +30,15 @@ def chat():
     try:
         response = client.models.generate_content(
             model="gemini-3.8-flash",
-            contents=message
+            contents=f"""
+You are Lily, a smart, professional, friendly personal AI assistant.
+Your name is Lily.
+Always introduce yourself as Lily when asked your name.
+Be helpful, polite, clear, and concise.
+Never say you are a different AI assistant.
+
+User message: {message}
+"""
         )
 
         return jsonify({"reply": response.text})
