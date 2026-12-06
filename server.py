@@ -22,6 +22,13 @@ def chat():
     data = request.get_json(silent=True) or {}
     message = data.get("message", "").strip()
 
+    memory = data.get("memory", [])
+
+memory_text = "\n".join(
+    f"{item['role']}: {item['text']}"
+    for item in memory[-20:]
+)
+
     if not message:
         return jsonify({"error": "Message is empty"}), 400
 
@@ -29,6 +36,16 @@ def chat():
         response = client.models.generate_content(
            model="gemini-3.5-flash-lite",
             contents=f"""
+Previous conversation:
+{memory_text}
+
+You are Lily, a smart, professional and friendly AI assistant.
+Your name is Lily.
+Always identify yourself as Lily when asked your name.
+Be helpful, polite and concise.
+
+User message: {message}
+"""
 You are Lily, a smart, professional and friendly AI assistant.
 Your name is Lily.
 Always identify yourself as Lily when asked your name.
