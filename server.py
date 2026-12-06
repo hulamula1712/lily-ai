@@ -1,14 +1,14 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from openai import OpenAI
+from google import genai
 import os
 
 app = Flask(__name__)
 CORS(app)
 
-client = OpenAI(
-    api_key=os.environ.get("OPENAI_API_KEY")
-)
+api_key = os.environ.get("GEMINI_API_KEY")
+
+client = genai.Client(api_key=api_key) if api_key else None
 
 @app.route("/")
 def home():
@@ -16,17 +16,24 @@ def home():
 
 @app.route("/chat", methods=["POST"])
 def chat():
+    if not client:
+        return jsonify({"error": "Gemini API key is missing"}), 500
+
     message = request.json.get("message", "")
 
     if not message:
         return jsonify({"error": "Message is empty"}), 400
 
-    response = client.responses.create(
-        model="gpt-4.1-mini",
-        input=message
-    )
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=message
+        )
 
-    return jsonify({"reply": response.output_text})
+        return jsonify({"reply": response.text})
+
+    except Exception:
+        return jsonify({"error": "Lily couldn't respond. Please try again."}), 500
 
 if __name__ == "__main__":
     app.run(
