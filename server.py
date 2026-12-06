@@ -1,6 +1,6 @@
 
 import os
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from google import genai
 
@@ -10,11 +10,9 @@ CORS(app)
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
 
-
 @app.route("/")
 def home():
-    return "Lily AI is running!"
-
+    return render_template("index.html")
 
 @app.route("/chat", methods=["POST"])
 def chat():
