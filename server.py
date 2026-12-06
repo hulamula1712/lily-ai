@@ -8,7 +8,10 @@ CORS(app)
 
 api_key = os.environ.get("GEMINI_API_KEY")
 
-client = genai.Client(api_key=api_key) if api_key else None
+client = genai.Client(
+    api_key=api_key,
+    http_options={"timeout": 30000}
+) if api_key else None
 
 @app.route("/")
 def home():
