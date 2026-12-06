@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lily AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --pink: #e8a2c5;
+  --deep: #a66c9c;
+  --lavender: #c9b9eb;
+  --text: #765b80;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 12% 20%, #fff9fc 0%, transparent 35%),
+    radial-gradient(ellipse at 85% 85%, #f8d8eb 0%, transparent 35%),
+    linear-gradient(135deg, #fce9f2, #eee8ff 55%, #fceaf4);
+  overflow: hidden;
+}
+
+/* Decorative background */
+
+.decoration {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.branch {
+  position: fixed;
+  width: 240px;
+  opacity: .75;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.branch.top-left {
+  top: -5px;
+  left: -15px;
+}
+
+.branch.bottom-right {
+  bottom: -5px;
+  right: -15px;
+  transform: rotate(180deg);
+}
+
+.petal {
+  position: fixed;
+  width: 10px;
+  height: 15px;
+  background: linear-gradient(135deg,#fff9fc,#e9a8c9);
+  border-radius: 100% 0 100% 0;
+  opacity: .65;
+  pointer-events: none;
+  animation: fall 12s linear infinite;
+}
+
+.p1 { left: 15%; animation-delay: 0s; }
+.p2 { left: 35%; animation-delay: 4s; }
+.p3 { left: 70%; animation-delay: 2s; }
+.p4 { left: 88%; animation-delay: 7s; }
+
+@keyframes fall {
+  0% {
+    transform: translateY(-30px) rotate(0deg);
+    opacity: 0;
+  }
+  20% { opacity: .7; }
+  100% {
+    transform: translateY(110vh) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1250px;
+  height: 100vh;
+  margin: auto;
+  padding: 22px;
+  display: flex;
+  gap: 20px;
+}
+
+/* Sidebar */
+
+.sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  padding: 25px 20px;
+  border: 1px solid #fff;
+  border-radius: 25px;
+  background: rgba(255,255,255,.67);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 10px 40px #bd91c533;
+  text-align: center;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #c879a9;
+}
+
+.logo-line {
+  width: 55px;
+  height: 2px;
+  margin: 13px auto;
+  background: linear-gradient(90deg,transparent,#d99abd,transparent);
+}
+
+.sidebar h2 {
+  margin-top: 55px;
+  color: #bb78a7;
+  font-size: 23px;
+}
+
+.sidebar p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #92769c;
+}
+
+.sidebar-art {
+  margin: 45px auto 25px;
+  width: 150px;
+  height: 150px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.sidebar-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.status {
+  margin-top: 35px;
+  padding: 13px;
+  border-radius: 18px;
+  background: #fce9f3;
+  color: #b879a4;
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #9cc8a7;
+}
+
+/* Main chat */
+
+.chat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid white;
+  border-radius: 25px;
+  background: rgba(255,255,255,.83);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 10px 40px #bd91c533;
+}
+
+.header {
+  min-height: 85px;
+  padding: 20px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(110deg,#f9dfed,#e8e0fa);
+  border-bottom: 1px solid #f4e2f0;
+}
+
+.header h2 {
+  margin: 0;
+  color: #ae709f;
+  font-size: 21px;
+}
+
+.header small {
+  display: block;
+  margin-top: 7px;
+  color: #987da1;
+}
+
+.header-decoration {
+  width: 38px;
+  height: 38px;
+}
+
+/* Welcome screen */
+
+.messages {
+  flex: 1;
+  min-height: 300px;
+  padding: 25px;
+  overflow-y: auto;
+}
+
+.welcome {
+  max-width: 500px;
+  margin: 65px auto;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+.welcome-art {
+  width: 85px;
+  height: 85px;
+  margin: auto;
+}
+
+.welcome h1 {
+  color: #c47eaa;
+  font-size: 27px;
+  font-weight: 500;
+}
+
+.welcome p {
+  color: #927b9d;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Chat bubbles */
+
+.message {
+  max-width: 85%;
+  padding: 13px 17px;
+  border-radius: 18px;
+  margin: 14px 0;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  margin-left: auto;
+  background: #f9dfed;
+  border-bottom-right-radius: 5px;
+}
+
+.lily {
+  margin-right: auto;
+  background: #eee6fc;
+  border-bottom-left-radius: 5px;
+}
+
+.typing {
+  min-height: 25px;
+  padding: 0 22px 10px;
+  color: #ba7ca8;
+  font-size: 12px;
+}
+
+/* Input */
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  padding: 17px;
+  background: #fff5fa;
+  border-top: 1px solid #f3e1ed;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 18px;
+  border: 1px solid #e8c7dd;
+  border-radius: 30px;
+  outline: none;
+  background: white;
+  color: #765b80;
+  font-size: 15px;
+}
+
+input:focus {
+  border-color: #ca91b8;
+  box-shadow: 0 0 0 3px #f6e5f1;
+}
+
+button {
+  border: none;
+  border-radius: 30px;
+  padding: 13px 24px;
+  background: linear-gradient(120deg,#e9a2c5,#bba5e5);
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.04);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.footer {
+  padding: 12px;
+  text-align: center;
+  font-size: 11px;
+  color: #b18aab;
+}
+
+/* Mobile */
+
+@media(max-width:650px) {
+  body { overflow: auto; }
+
+  .app {
+    height: auto;
+    min-height: 100vh;
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .sidebar h2 { margin-top: 15px; }
+
+  .sidebar-art {
+    width: 90px;
+    height: 90px;
+    margin: 15px auto;
+  }
+
+  .status { margin-top: 15px; }
+
+  .chat { min-height: 65vh; }
+
+  .messages { min-height: 300px; }
+
+  .branch { width: 140px; }
+
+  .input-area { padding: 12px; }
+
+  button { padding: 12px 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Cherry blossom branch: hand-drawn SVG -->
+
+<svg class="branch top-left" viewBox="0 0 240 240" fill="none">
+  <path d="M-10 190 Q60 150 85 105 Q115 65 180 30"
+        stroke="#ae8b9e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M75 118 Q65 75 35 55 M112 79 Q150 83 169 105 M145 52 Q151 20 135 5"
+        stroke="#ae8b9e" stroke-width="2.5" stroke-linecap="round"/>
+
+  <g fill="#f6c3dc" stroke="#dc9cbe" stroke-width="1">
+    <ellipse cx="35" cy="48" rx="8" ry="14" transform="rotate(-35 35 48)"/>
+    <ellipse cx="52" cy="60" rx="8" ry="14" transform="rotate(30 52 60)"/>
+    <ellipse cx="38" cy="72" rx="8" ry="14" transform="rotate(90 38 72)"/>
+    <ellipse cx="22" cy="59" rx="8" ry="14" transform="rotate(-70 22 59)"/>
+    <ellipse cx="37" cy="56" rx="8" ry="14"/>
+    <ellipse cx="160" cy="98" rx="8" ry="14"/>
+    <ellipse cx="176" cy="111" rx="8" ry="14" transform="rotate(50 176 111)"/>
+    <ellipse cx="145" cy="113" rx="8" ry="14" transform="rotate(-50 145 113)"/>
+    <ellipse cx="160" cy="128" rx="8" ry="14"/>
+    <ellipse cx="160" cy="111" rx="8" ry="14" transform="rotate(65 160 111)"/>
+    <ellipse cx="130" cy="10" rx="7" ry="12"/>
+    <ellipse cx="145" cy="19" rx="7" ry="12" transform="rotate(55 145 19)"/>
+    <ellipse cx="115" cy="22" rx="7" ry="12" transform="rotate(-55 115 22)"/>
+  </g>
+
+  <g fill="#e9b66f">
+    <circle cx="37" cy="58" r="4"/>
+    <circle cx="160" cy="111" r="4"/>
+    <circle cx="130" cy="19" r="3"/>
+  </g>
+</svg>
+
+<svg class="branch bottom-right" viewBox="0 0 240 240" fill="none">
+  <path d="M-10 190 Q60 150 85 105 Q115 65 180 30"
+        stroke="#ae8b9e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M75 118 Q65 75 35 55 M112 79 Q150 83 169 105"
+        stroke="#ae8b9e" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#f6c3dc" stroke="#dc9cbe" stroke-width="1">
+    <ellipse cx="35" cy="48" rx="8" ry="14"/>
+    <ellipse cx="52" cy="60" rx="8" ry="14" transform="rotate(50 52 60)"/>
+    <ellipse cx="38" cy="72" rx="8" ry="14" transform="rotate(90 38 72)"/>
+    <ellipse cx="22" cy="59" rx="8" ry="14" transform="rotate(-70 22 59)"/>
+    <ellipse cx="37" cy="56" rx="8" ry="14"/>
+    <ellipse cx="160" cy="98" rx="8" ry="14"/>
+    <ellipse cx="176" cy="111" rx="8" ry="14" transform="rotate(50 176 111)"/>
+    <ellipse cx="145" cy="113" rx="8" ry="14" transform="rotate(-50 145 113)"/>
+    <ellipse cx="160" cy="128" rx="8" ry="14"/>
+    <ellipse cx="160" cy="111" rx="8" ry="14" transform="rotate(65 160 111)"/>
+  </g>
+  <g fill="#e9b66f">
+    <circle cx="37" cy="58" r="4"/>
+    <circle cx="160" cy="111" r="4"/>
+  </g>
+</svg>
+
+<div class="petal p1"></div>
+<div class="petal p2"></div>
+<div class="petal p3"></div>
+<div class="petal p4"></div>
+
+<div class="app">
+
+  <aside class="sidebar">
+
+    <div class="logo">Lily AI</div>
+    <div class="logo-line"></div>
+
+    <p>Your personal AI assistant</p>
+
+    <div class="sidebar-art">
+      <svg viewBox="0 0 150 150" fill="none">
+        <circle cx="75" cy="75" r="62"
+                fill="#f9e5f1" stroke="#e6c8e0"/>
+        <circle cx="75" cy="75" r="48"
+                fill="#f3eafa" stroke="#d9c9ec"/>
+        <path d="M75 32 C82 50 100 55 118 53
+                 C103 67 104 83 116 99
+                 C96 94 83 105 75 120
+                 C67 103 50 97 33 101
+                 C46 83 46 66 32 53
+                 C52 57 68 48 75 32Z"
+              fill="#eab4d3" opacity=".8"/>
+        <circle cx="75" cy="75" r="12"
+                fill="#fff6fb" stroke="#dcacd0"/>
+        <path d="M75 62 L75 88 M62 75 L88 75"
+              stroke="#d5a1c5" stroke-width="1.5"/>
+        <path d="M25 35 L28 43 L36 46 L28 49 L25 57 L22 49 L14 46 L22 43Z"
+              fill="#d6b9ed"/>
+        <path d="M120 96 L123 104 L131 107 L123 110 L120 118 L117 110 L109 107 L117 104Z"
+              fill="#e8b4d1"/>
+      </svg>
+    </div>
+
+    <h2>Welcome!</h2>
+
+    <p>
+      Smart, professional and friendly.
+      <br>
+      Here to help you explore, learn and create.
+    </p>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      ONLINE · READY TO CHAT
+    </div>
+
+  </aside>
+
+  <main class="chat">
+
+    <header class="header">
+      <div>
+        <h2>Chat with Lily</h2>
+        <small>Your personal assistant</small>
+      </div>
+
+      <svg class="header-decoration" viewBox="0 0 40 40">
+        <path d="M20 3 L24 15 L37 20 L24 25 L20 37 L16 25 L3 20 L16 15Z"
+              fill="#fff8fd" stroke="#d9a7ca" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="4" fill="#e5b4d2"/>
+      </svg>
+    </header>
+
+    <div class="messages" id="messages">
+
+      <div class="welcome">
+
+        <svg class="welcome-art" viewBox="0 0 85 85">
+          <circle cx="42" cy="42" r="35"
+                  fill="#f9e9f5" stroke="#e9cce4"/>
+          <path d="M42 13 C48 28 57 31 71 29
+                   C60 40 60 50 70 61
+                   C55 57 48 64 42 74
+                   C35 61 25 57 14 62
+                   C24 48 24 39 14 29
+                   C29 31 36 24 42 13Z"
+                fill="#eab8d6"/>
+          <circle cx="42" cy="42" r="7" fill="#fff8fd"/>
+        </svg>
+
+        <h1>Welcome to Lily AI</h1>
+        <p>Your little corner of creativity and intelligence.</p>
+        <p>How can I help you today?</p>
+
+      </div>
+
+    </div>
+
+    <div class="typing" id="typing"></div>
+
+    <form class="input-area" id="chatForm">
+
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Write a message..."
+        autocomplete="off"
+        required
+      >
+
+      <button id="sendButton" type="submit">Send</button>
+
+    </form>
+
+    <div class="footer">Lily AI · Made with care</div>
+
+  </main>
+
+</div>
+
+<script>
+const API_URL = "https://lily-aij.onrender.com/chat";
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+const typing = document.getElementById("typing");
+const sendButton = document.getElementById("sendButton");
+
+let memory = [];
+
+function addMessage(text, sender) {
+  const welcome = messages.querySelector(".welcome");
+  if (welcome) welcome.remove();
+
+  const bubble = document.createElement("div");
+  bubble.className = "message " + sender;
+  bubble.textContent = text;
+
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = input.value.trim();
+
+  if (!message || sendButton.disabled) return;
+
+  addMessage(message, "user");
+
+  memory.push({ role: "user", text: message });
+
+  input.value = "";
+  sendButton.disabled = true;
+  typing.textContent = "Lily is thinking...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        memory: memory.slice(-20)
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error: " + response.status);
+    }
+
+    if (!data.reply) {
+      throw new Error("No reply received from Lily");
+    }
+
+    addMessage(data.reply, "lily");
+
+    memory.push({ role: "assistant", text: data.reply });
+    memory = memory.slice(-20);
+
+  } catch(error) {
+    console.error(error);
+
+    addMessage(
+      "I couldn't connect right now. Please try again.",
+      "lily"
+    );
+
+  } finally {
+    typing.textContent = "";
+    sendButton.disabled = false;
+    input.focus();
+  }
+});
+</script>
+
+</body>
+</html>
