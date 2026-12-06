@@ -36,4 +36,13 @@ def chat():
         response = client.models.generate_content(
            model="gemini-3.5-flash-lite",
             contents=f"""
+You are Lily, a smart, professional and friendly AI assistant.
+Your name is Lily.
+Always identify yourself as Lily when asked your name.
+Be helpful, polite and concise.
+
 Previous conversation:
+{memory_text}
+
+User message: {message}
+"""
